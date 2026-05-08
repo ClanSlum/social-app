@@ -1,7 +1,6 @@
 import {useCallback, useRef, useState} from 'react'
 import {Pressable, View} from 'react-native'
 import {type ChatBskyConvoDefs} from '@atproto/api'
-import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme} from '#/alf'
 import {MessageContextMenu} from '#/components/dms/MessageContextMenu'
@@ -26,7 +25,6 @@ export function ActionsWrapper({
 }) {
   const viewRef = useRef(null)
   const t = useTheme()
-  const {t: l} = useLingui()
   const onEmojiSelect = useToggleMessageReaction(message)
 
   const [showActions, setShowActions] = useState(false)

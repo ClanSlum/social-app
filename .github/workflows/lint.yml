@@ -6,20 +6,16 @@ on:
     branches:
       - main
 concurrency:
-  group: '${{ github.workflow }}-${{ github.head_ref || github.ref }}'
+  group: "${{ github.workflow }}-${{ github.head_ref || github.ref }}"
   cancel-in-progress: true
 
 jobs:
   linting:
     name: Run linters
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        job: [lint, lockfile-lint, prettier, intl:build, typecheck]
     steps:
       - name: Check out Git repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
       - name: Verify Node version pins match .nvmrc
         run: |
           set -euo pipefail
@@ -56,25 +52,12 @@ jobs:
           command: yarn --frozen-lockfile
           attempt_limit: 3
           attempt_delay: 2000
-      - name: Lint checks
-        run: yarn ${{ matrix.job }}
-  typechecking:
-    name: Run typecheck
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out Git repository
-        uses: actions/checkout@v5
-      - name: Install node
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: yarn
-      - name: Yarn install
-        uses: Wandalen/wretry.action@master
-        with:
-          command: yarn --frozen-lockfile
-          attempt_limit: 3
-          attempt_delay: 2000
+      - name: Lint check
+        run: yarn lint
+      - name: Lint lockfile
+        run: yarn lockfile-lint
+      - name: Prettier check
+        run: yarn prettier --check .
       - name: Check & compile i18n
         run: yarn intl:build
       - name: Type check
@@ -82,13 +65,9 @@ jobs:
   testing:
     name: Run tests
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
     steps:
       - name: Check out Git repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
       - name: Install node
         uses: actions/setup-node@v6
         with:
@@ -104,4 +83,4 @@ jobs:
         run: yarn intl:build
       - name: Run tests
         run: |
-          NODE_ENV=test yarn test --forceExit --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+          NODE_ENV=test yarn test --forceExit

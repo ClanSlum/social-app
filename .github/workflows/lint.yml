@@ -56,7 +56,7 @@ jobs:
           attempt_limit: 3
           attempt_delay: 2000
       - name: Lint checks
-        run: ${{ matrix.job }}
+        run: yarn ${{ matrix.job }}
   testing:
     name: Run tests
     runs-on: ubuntu-latest

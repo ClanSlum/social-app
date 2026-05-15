@@ -13,6 +13,9 @@ jobs:
   linting:
     name: Run linters
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        job: [lint, lockfile-lint, prettier, intl:build, typecheck]
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v4
@@ -52,16 +55,8 @@ jobs:
           command: yarn --frozen-lockfile
           attempt_limit: 3
           attempt_delay: 2000
-      - name: Lint check
-        run: yarn lint
-      - name: Lint lockfile
-        run: yarn lockfile-lint
-      - name: Prettier check
-        run: yarn prettier --check .
-      - name: Check & compile i18n
-        run: yarn intl:build
-      - name: Type check
-        run: yarn typecheck
+      - name: Lint checks
+        run: ${{ matrix.job }}
   testing:
     name: Run tests
     runs-on: ubuntu-latest

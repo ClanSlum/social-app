@@ -6,7 +6,7 @@ on:
     branches:
       - main
 concurrency:
-  group: "${{ github.workflow }}-${{ github.head_ref || github.ref }}"
+  group: '${{ github.workflow }}-${{ github.head_ref || github.ref }}'
   cancel-in-progress: true
 
 jobs:
@@ -14,6 +14,7 @@ jobs:
     name: Run linters
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         job: [lint, lockfile-lint, prettier, intl:build, typecheck]
     steps:
@@ -60,6 +61,10 @@ jobs:
   testing:
     name: Run tests
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v4
@@ -78,4 +83,4 @@ jobs:
         run: yarn intl:build
       - name: Run tests
         run: |
-          NODE_ENV=test yarn test --forceExit
+          NODE_ENV=test yarn test --forceExit --shard=${{ matrix.shard }}/${{ strategy.job-total }}
